@@ -1,0 +1,36 @@
+{
+  "departments": [
+    { "deptno": 10, "dname": "ACCOUNTING", "loc": "NEW_YORK" },
+    { "deptno": 20, "dname": "RESEARCH", "loc": "DALLAS" },
+    { "deptno": 30, "dname": "SALES", "loc": "CHICAGO" },
+    { "deptno": 40, "dname": "OPERATIONS", "loc": "LONDON" },
+    { "deptno": 50, "dname": "RESEARCH2", "loc": "HONKONG" },
+    { "deptno": 60, "dname": "SALES2", "loc": "HONKONG" },
+    { "deptno": 70, "dname": "LOGISTICS", "loc": "KYIV" },
+    { "deptno": 100, "dname": "SALES3", "loc": "NEW_YORK" }
+  ],
+  "employees": [
+    { "empno": 7839, "ename": "KING", "job": "PRESIDENT", "mgr": null, "hiredate": "2011-11-17", "sal": 5500.00, "comm": null, "deptno": 10 },
+    { "empno": 7698, "ename": "BLAKE", "job": "MANAGER", "mgr": 7839, "hiredate": "2011-05-01", "sal": 2850.00, "comm": null, "deptno": 30 },
+    { "empno": 7782, "ename": "CLARK", "job": "MANAGER", "mgr": 7839, "hiredate": "2011-06-09", "sal": 1500.00, "comm": null, "deptno": 10 },
+    { "empno": 7566, "ename": "JONES", "job": "MANAGER", "mgr": 7839, "hiredate": "2011-04-02", "sal": 2975.00, "comm": null, "deptno": 20 },
+    { "empno": 7654, "ename": "MARTIN", "job": "SALESMAN", "mgr": 7698, "hiredate": "2011-09-28", "sal": 1250.00, "comm": 1400.00, "deptno": 30 },
+    { "empno": 7499, "ename": "ALLEN", "job": "SALESMAN", "mgr": 7698, "hiredate": "2011-02-20", "sal": 1800.00, "comm": 300.00, "deptno": 30 },
+    { "empno": 7844, "ename": "TURNER", "job": "SALESMAN", "mgr": 7698, "hiredate": "2011-09-08", "sal": 1500.00, "comm": 0.00, "deptno": 30 },
+    { "empno": 7900, "ename": "JAMES", "job": "CLERK", "mgr": 7698, "hiredate": "2011-12-03", "sal": 950.00, "comm": null, "deptno": 30 },
+    { "empno": 7521, "ename": "WARD", "job": "SALESMAN", "mgr": 7698, "hiredate": "2011-02-22", "sal": 1250.00, "comm": 500.00, "deptno": 30 },
+    { "empno": 7902, "ename": "FORD", "job": "ANALYST", "mgr": 7566, "hiredate": "2011-12-03", "sal": 3000.00, "comm": null, "deptno": 20 },
+    { "empno": 7369, "ename": "SMITH", "job": "CLERK", "mgr": 7902, "hiredate": "2010-12-17", "sal": 900.00, "comm": null, "deptno": 20 },
+    { "empno": 7788, "ename": "SCOTT", "job": "ANALYST", "mgr": 7566, "hiredate": "2012-12-09", "sal": 3300.00, "comm": null, "deptno": 20 },
+    { "empno": 7876, "ename": "ADAMS", "job": "CLERK", "mgr": 7788, "hiredate": "2013-01-12", "sal": 1100.00, "comm": null, "deptno": 20 },
+    { "empno": 7934, "ename": "MILLER", "job": "CLERK", "mgr": 7782, "hiredate": "2012-01-23", "sal": 1450.00, "comm": null, "deptno": 10 },
+    { "empno": 8000, "ename": "JACKIE CHAN", "job": "SALESMAN", "mgr": 7839, "hiredate": "2011-09-28", "sal": 2250.00, "comm": 1700.00, "deptno": 60 },
+    { "empno": 8001, "ename": "JET LI", "job": "SALESMAN", "mgr": 8000, "hiredate": "2011-02-20", "sal": 2600.00, "comm": 600.00, "deptno": 60 },
+    { "empno": 8002, "ename": "BRUCE LEE", "job": "SALESMAN", "mgr": 8000, "hiredate": "2011-09-08", "sal": 2500.00, "comm": null, "deptno": 60 },
+    { "empno": 8003, "ename": "DR NO", "job": "ANALYST", "mgr": 7839, "hiredate": "2011-09-11", "sal": 2700.00, "comm": null, "deptno": 70 },
+    { "empno": 9001, "ename": "OLENA KOVAL", "job": "ANALYST", "mgr": 7566, "hiredate": "2020-03-15", "sal": 3200.00, "comm": null, "deptno": 20 },
+    { "empno": 9002, "ename": "IVAN PETRENKO", "job": "SALESMAN", "mgr": 7698, "hiredate": "2021-06-01", "sal": 1800.00, "comm": 400.00, "deptno": 30 },
+    { "empno": 9003, "ename": "MARIA SHEVCHUK", "job": "MANAGER", "mgr": 7839, "hiredate": "2019-09-10", "sal": 3500.00, "comm": null, "deptno": 70 },
+    { "empno": 9004, "ename": "TARAS BONDAR", "job": "CLERK", "mgr": 9003, "hiredate": "2022-01-24", "sal": 1200.00, "comm": null, "deptno": 70 }
+  ]
+}
