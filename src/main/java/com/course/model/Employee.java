@@ -20,7 +20,7 @@ public class Employee {
     private BigDecimal sal;
     private BigDecimal comm;
     private Integer deptno;
-    private String deptName; // назва підрозділу, заповнюється через JOIN
+    private transient String deptName; // назва підрозділу, заповнюється через JOIN
 
     public Employee() {
     }
