@@ -4,6 +4,10 @@ import com.course.dao.EmployeeDao;
 import com.course.model.Employee;
 import com.course.util.AlertUtil;
 import com.course.App;
+import com.course.dao.DepartmentDao;
+import com.course.model.Department;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
@@ -29,6 +33,18 @@ public class MainController {
 
     private final EmployeeDao employeeDao = new EmployeeDao();
     private final ObservableList<Employee> employees = FXCollections.observableArrayList();
+
+    private static final String SORT_ASC = "Від старіших до новіших";
+    private static final String SORT_DESC = "Від новіших до старіших";
+
+    private final DepartmentDao departmentDao = new DepartmentDao();
+
+    @FXML
+    private TextField jobSearchField;
+    @FXML
+    private ComboBox<Department> deptFilterCombo;
+    @FXML
+    private ComboBox<String> sortCombo;
 
     @FXML
     private TableView<Employee> employeeTable;
@@ -67,6 +83,23 @@ public class MainController {
         colDept.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getDeptName()));
 
         employeeTable.setItems(employees);
+        sortCombo.getItems().addAll(SORT_ASC, SORT_DESC);
+        sortCombo.setValue(SORT_ASC);
+        loadDepartmentsForFilter();
+        deptFilterCombo.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Department item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "Усі підрозділи" : item.getDname());
+            }
+        });
+        deptFilterCombo.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Department item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : (item == null ? "Усі підрозділи" : item.getDname()));
+            }
+        });
         loadEmployees();
     }
 
@@ -135,15 +168,44 @@ public class MainController {
         }
     }
 
-    /** Завантажує всіх працівників із бази й оновлює таблицю. */
+    /**
+     * Завантажує працівників із бази з урахуванням пошуку, фільтра й сортування.
+     */
     private void loadEmployees() {
         try {
-            List<Employee> list = employeeDao.findAll();
+            Department dept = deptFilterCombo.getValue();
+            Integer deptno = dept == null ? null : dept.getDeptno();
+            boolean asc = !SORT_DESC.equals(sortCombo.getValue());
+
+            List<Employee> list = employeeDao.search(jobSearchField.getText(), deptno, asc);
             employees.setAll(list);
-            statusLabel.setText("Працівників: " + list.size());
+            statusLabel.setText("Знайдено працівників: " + list.size());
         } catch (SQLException e) {
             AlertUtil.showError("Помилка бази даних",
                     "Не вдалося завантажити працівників:\n" + e.getMessage());
         }
+    }
+
+    private void loadDepartmentsForFilter() {
+        try {
+            deptFilterCombo.getItems().add(null); // порожній пункт = усі підрозділи
+            deptFilterCombo.getItems().addAll(departmentDao.findAll());
+        } catch (SQLException e) {
+            AlertUtil.showError("Помилка бази даних",
+                    "Не вдалося завантажити підрозділи:\n" + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onApplyFilters() {
+        loadEmployees();
+    }
+
+    @FXML
+    private void onResetFilters() {
+        jobSearchField.clear();
+        deptFilterCombo.setValue(null);
+        sortCombo.setValue(SORT_ASC);
+        loadEmployees();
     }
 }
