@@ -70,6 +70,8 @@
             <Button text="Додати" onAction="#onAdd"/>
             <Button text="Редагувати" onAction="#onEdit"/>
             <Button text="Видалити" onAction="#onDelete"/>
+            <Button text="Експорт у JSON" onAction="#onExport"/>
+            <Button text="Імпорт з JSON" onAction="#onImport"/>
             <Label fx:id="statusLabel" text="Готово"/>
         </HBox>
     </bottom>
