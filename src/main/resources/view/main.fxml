@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.course.controller.MainController"
+            prefWidth="980" prefHeight="600">
+    <padding>
+        <Insets top="12" right="12" bottom="12" left="12"/>
+    </padding>
+
+    <center>
+        <TableView fx:id="employeeTable">
+            <columns>
+                <TableColumn fx:id="colEmpno" text="№" prefWidth="60"/>
+                <TableColumn fx:id="colName" text="Ім'я" prefWidth="140"/>
+                <TableColumn fx:id="colJob" text="Посада" prefWidth="110"/>
+                <TableColumn fx:id="colMgr" text="Керівник №" prefWidth="90"/>
+                <TableColumn fx:id="colHiredate" text="Дата прийняття" prefWidth="120"/>
+                <TableColumn fx:id="colYears" text="Стаж (р.)" prefWidth="80"/>
+                <TableColumn fx:id="colSal" text="Зарплата" prefWidth="90"/>
+                <TableColumn fx:id="colComm" text="Комісійні" prefWidth="90"/>
+                <TableColumn fx:id="colDept" text="Підрозділ" prefWidth="120"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="10"/>
+            </padding>
+            <Label fx:id="statusLabel" text="Готово"/>
+        </HBox>
+    </bottom>
+</BorderPane>
