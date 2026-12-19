@@ -17,20 +17,31 @@
     </padding>
 
     <top>
-        <HBox spacing="10" alignment="CENTER_LEFT">
+        <VBox spacing="8">
             <padding>
                 <Insets bottom="10"/>
             </padding>
-            <Label text="Посада:"/>
-            <TextField fx:id="jobSearchField" promptText="наприклад, CLERK" prefWidth="150"
-                        onAction="#onApplyFilters"/>
-            <Label text="Підрозділ:"/>
-            <ComboBox fx:id="deptFilterCombo" prefWidth="150"/>
-            <Label text="Дата прийняття:"/>
-            <ComboBox fx:id="sortCombo" prefWidth="170"/>
-            <Button text="Застосувати" onAction="#onApplyFilters"/>
-            <Button text="Скинути" onAction="#onResetFilters"/>
-        </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Посада:"/>
+                <TextField fx:id="jobSearchField" promptText="наприклад, CLERK" prefWidth="150"
+                            onAction="#onApplyFilters"/>
+                <Label text="Підрозділ:"/>
+                <ComboBox fx:id="deptFilterCombo" prefWidth="150"/>
+                <Label text="Дата прийняття:"/>
+                <ComboBox fx:id="sortCombo" prefWidth="170"/>
+                <Button text="Застосувати" onAction="#onApplyFilters"/>
+                <Button text="Скинути" onAction="#onResetFilters"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Підвищення зарплати. Стаж від (років):"/>
+                <TextField fx:id="yearsField" prefWidth="60"/>
+                <Label text="на (%):"/>
+                <TextField fx:id="percentField" prefWidth="60"/>
+                <Button text="Підвищити" onAction="#onRaiseSalary"/>
+                <Label text="|"/>
+                <Button text="Найбільший стаж у вибраному підрозділі" onAction="#onLongestServing"/>
+            </HBox>
+        </VBox>
     </top>
 
     <center>
