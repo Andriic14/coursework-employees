@@ -7,6 +7,11 @@ import com.course.App;
 import com.course.dao.DepartmentDao;
 import com.course.model.Department;
 import com.course.util.Validator;
+import com.course.model.ExportData;
+import com.course.service.ImportException;
+import com.course.service.TransferService;
+import javafx.stage.FileChooser;
+import java.io.File;
 import java.util.stream.Collectors;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
@@ -40,6 +45,7 @@ public class MainController {
     private static final String SORT_DESC = "Від новіших до старіших";
 
     private final DepartmentDao departmentDao = new DepartmentDao();
+    private final TransferService transferService = new TransferService();
 
     @FXML
     private TextField jobSearchField;
@@ -149,6 +155,69 @@ public class MainController {
         }
     }
 
+    @FXML
+    private void onExport() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Експорт у JSON");
+        chooser.setInitialFileName("employees.json");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON (*.json)", "*.json"));
+        File file = chooser.showSaveDialog(employeeTable.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        try {
+            ExportData data = transferService.exportToFile(file.toPath());
+            AlertUtil.showInfo("Експорт", "Файл збережено:\n" + file.getAbsolutePath()
+                    + "\n\nПідрозділів: " + data.getDepartments().size()
+                    + "\nПрацівників: " + data.getEmployees().size());
+        } catch (IOException e) {
+            AlertUtil.showError("Помилка файлу", "Не вдалося записати файл:\n" + e.getMessage());
+        } catch (SQLException e) {
+            AlertUtil.showError("Помилка бази даних",
+                    "Не вдалося прочитати дані:\n" + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onImport() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Імпорт з JSON");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON (*.json)", "*.json"));
+        File file = chooser.showOpenDialog(employeeTable.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        if (!AlertUtil.confirm("Підтвердження імпорту",
+                "Записи з номерами, що вже є в базі, будуть оновлені, нові будуть додані.\n"
+                        + "Нічого не видаляється. Продовжити?")) {
+            return;
+        }
+        try {
+            ExportData data = transferService.importFromFile(file.toPath());
+            loadDepartmentsForFilter();
+            loadEmployees();
+            AlertUtil.showInfo("Імпорт", "Імпорт завершено.\n\nПідрозділів: "
+                    + data.getDepartments().size()
+                    + "\nПрацівників: " + data.getEmployees().size());
+        } catch (ImportException e) {
+            AlertUtil.showError("Помилка імпорту", e.getMessage());
+        } catch (IOException e) {
+            AlertUtil.showError("Помилка файлу", "Не вдалося прочитати файл:\n" + e.getMessage());
+        } catch (SQLException e) {
+            AlertUtil.showError("Помилка бази даних", describeImportError(e));
+        }
+    }
+
+    private String describeImportError(SQLException e) {
+        String suffix = "\n\nІмпорт скасовано, зміни в базі не внесено.";
+        return switch (e.getSQLState() == null ? "" : e.getSQLState()) {
+            case "23503" -> "Файл посилається на неіснуючий підрозділ або керівника." + suffix;
+            case "23505" -> "Порушено унікальність, наприклад, назва підрозділу вже "
+                    + "використовується іншим підрозділом." + suffix;
+            default -> e.getMessage() + suffix;
+        };
+    }
+
     /** Відкриває форму; employee = null означає додавання нового. */
     private void openForm(Employee employee) {
         try {
@@ -194,8 +263,11 @@ public class MainController {
 
     private void loadDepartmentsForFilter() {
         try {
+            Department previous = deptFilterCombo.getValue();
+            deptFilterCombo.getItems().clear();
             deptFilterCombo.getItems().add(null); // порожній пункт = усі підрозділи
             deptFilterCombo.getItems().addAll(departmentDao.findAll());
+            deptFilterCombo.setValue(deptFilterCombo.getItems().contains(previous) ? previous : null);
         } catch (SQLException e) {
             AlertUtil.showError("Помилка бази даних",
                     "Не вдалося завантажити підрозділи:\n" + e.getMessage());
