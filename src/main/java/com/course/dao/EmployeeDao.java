@@ -11,6 +11,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * Доступ до таблиці emp: перегляд, додавання, редагування, видалення.
@@ -147,6 +149,61 @@ public class EmployeeDao {
             for (int i = 0; i < params.size(); i++) {
                 ps.setObject(i + 1, params.get(i));
             }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(map(rs));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** Скільком працівникам виповнилося не менше minYears років стажу. */
+    public int countWithTenure(int minYears) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM emp WHERE hiredate <= ?";
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            JdbcUtil.setNullableDate(ps, 1, LocalDate.now().minusYears(minYears));
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    /**
+     * Підвищує зарплату на percent відсотків усім, чий стаж не менший за minYears.
+     * Це один UPDATE, тому він виконується атомарно: або оновлюються всі, або
+     * жоден.
+     *
+     * @return кількість оновлених працівників
+     */
+    public int raiseSalaryByTenure(int minYears, BigDecimal percent) throws SQLException {
+        String sql = "UPDATE emp SET sal = ROUND(sal * (1 + ? / 100), 2) WHERE hiredate <= ?";
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setBigDecimal(1, percent);
+            JdbcUtil.setNullableDate(ps, 2, LocalDate.now().minusYears(minYears));
+            return ps.executeUpdate();
+        }
+    }
+
+    /**
+     * Працівники підрозділу з найбільшим стажем, тобто з найранішою датою
+     * прийняття.
+     * Якщо таких кілька (однакова дата), повертаються всі. Порожній список = у
+     * підрозділі нікого немає.
+     */
+    public List<Employee> findLongestServing(int deptno) throws SQLException {
+        String sql = SELECT_WITH_DEPT
+                + " WHERE e.deptno = ? AND e.hiredate = "
+                + "(SELECT MIN(hiredate) FROM emp WHERE deptno = ?)"
+                + " ORDER BY e.empno";
+        List<Employee> result = new ArrayList<>();
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, deptno);
+            ps.setInt(2, deptno);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     result.add(map(rs));
