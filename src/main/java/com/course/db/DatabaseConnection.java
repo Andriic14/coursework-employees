@@ -25,7 +25,10 @@ public final class DatabaseConnection {
      */
     public static void configure(String url, String user, String password) throws SQLException {
         DriverManager.setLoginTimeout(LOGIN_TIMEOUT_SECONDS);
-        try (Connection ignored = DriverManager.getConnection(url, user, password)) {
+        try (Connection connection = DriverManager.getConnection(url, user, password)) {
+            if (!connection.isValid(LOGIN_TIMEOUT_SECONDS)) {
+                throw new SQLException("З'єднання з базою не пройшло перевірку");
+            }
             DatabaseConnection.url = url;
             DatabaseConnection.user = user;
             DatabaseConnection.password = password;
