@@ -213,6 +213,38 @@ public class EmployeeDao {
         return result;
     }
 
+    /**
+     * Додає працівника або оновлює існуючого, не чіпаючи керівника.
+     * Керівника проставляє updateManager, коли всі працівники вже є в базі.
+     */
+    public void upsertWithoutManager(Connection con, Employee e) throws SQLException {
+        String sql = "INSERT INTO emp (empno, ename, job, mgr, hiredate, sal, comm, deptno) "
+                + "VALUES (?, ?, ?, NULL, ?, ?, ?, ?) "
+                + "ON CONFLICT (empno) DO UPDATE SET ename = EXCLUDED.ename, job = EXCLUDED.job, "
+                + "hiredate = EXCLUDED.hiredate, sal = EXCLUDED.sal, comm = EXCLUDED.comm, "
+                + "deptno = EXCLUDED.deptno";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, e.getEmpno());
+            ps.setString(2, e.getEname());
+            ps.setString(3, e.getJob());
+            JdbcUtil.setNullableDate(ps, 4, e.getHiredate());
+            ps.setBigDecimal(5, e.getSal());
+            ps.setBigDecimal(6, e.getComm());
+            JdbcUtil.setNullableInt(ps, 7, e.getDeptno());
+            ps.executeUpdate();
+        }
+    }
+
+    /** Проставляє керівника (або NULL) для вже існуючого працівника. */
+    public void updateManager(Connection con, int empno, Integer mgr) throws SQLException {
+        String sql = "UPDATE emp SET mgr = ? WHERE empno = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            JdbcUtil.setNullableInt(ps, 1, mgr);
+            ps.setInt(2, empno);
+            ps.executeUpdate();
+        }
+    }
+
     private Employee map(ResultSet rs) throws SQLException {
         Employee e = new Employee(
                 rs.getInt("empno"),

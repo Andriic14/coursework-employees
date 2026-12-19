@@ -22,8 +22,8 @@ public class DepartmentDao {
         String sql = SELECT_ALL + " ORDER BY deptno";
         List<Department> result = new ArrayList<>();
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 result.add(map(rs));
             }
@@ -34,7 +34,7 @@ public class DepartmentDao {
     public Optional<Department> findById(int deptno) throws SQLException {
         String sql = SELECT_ALL + " WHERE deptno = ?";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, deptno);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
@@ -45,7 +45,7 @@ public class DepartmentDao {
     public void insert(Department d) throws SQLException {
         String sql = "INSERT INTO dept (deptno, dname, loc) VALUES (?, ?, ?)";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, d.getDeptno());
             ps.setString(2, d.getDname());
             ps.setString(3, d.getLoc());
@@ -57,7 +57,7 @@ public class DepartmentDao {
     public boolean update(Department d) throws SQLException {
         String sql = "UPDATE dept SET dname = ?, loc = ? WHERE deptno = ?";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, d.getDname());
             ps.setString(2, d.getLoc());
             ps.setInt(3, d.getDeptno());
@@ -74,7 +74,7 @@ public class DepartmentDao {
     public boolean delete(int deptno) throws SQLException {
         String sql = "DELETE FROM dept WHERE deptno = ?";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, deptno);
             return ps.executeUpdate() > 0;
         }
@@ -84,12 +84,24 @@ public class DepartmentDao {
     public int countEmployees(int deptno) throws SQLException {
         String sql = "SELECT COUNT(*) FROM emp WHERE deptno = ?";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, deptno);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
             }
+        }
+    }
+
+    /** Додає підрозділ або оновлює існуючий. Працює у транзакції викликача. */
+    public void upsert(Connection con, Department d) throws SQLException {
+        String sql = "INSERT INTO dept (deptno, dname, loc) VALUES (?, ?, ?) "
+                + "ON CONFLICT (deptno) DO UPDATE SET dname = EXCLUDED.dname, loc = EXCLUDED.loc";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, d.getDeptno());
+            ps.setString(2, d.getDname());
+            ps.setString(3, d.getLoc());
+            ps.executeUpdate();
         }
     }
 
