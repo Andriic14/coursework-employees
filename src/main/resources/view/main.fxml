@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
+<?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
@@ -35,6 +35,9 @@
             <padding>
                 <Insets top="10"/>
             </padding>
+            <Button text="Додати" onAction="#onAdd"/>
+            <Button text="Редагувати" onAction="#onEdit"/>
+            <Button text="Видалити" onAction="#onDelete"/>
             <Label fx:id="statusLabel" text="Готово"/>
         </HBox>
     </bottom>
