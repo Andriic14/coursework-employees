@@ -1,5 +1,9 @@
 package com.course.controller;
-
+import com.course.App;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import java.io.IOException;
 import com.course.db.DatabaseConnection;
 import com.course.util.AlertUtil;
 import javafx.fxml.FXML;
@@ -54,11 +58,25 @@ public class LoginController {
         String url = "jdbc:postgresql://" + host + ":" + port + "/" + db;
         try {
             DatabaseConnection.configure(url, user, password);
-            // Тимчасово: головне вікно з'явиться в наступних комітах
-            AlertUtil.showInfo("Підключення", "Підключення до бази успішне!");
+            openMainWindow();
         } catch (SQLException e) {
             AlertUtil.showError("Помилка підключення", describe(e));
+        } catch (IOException e) {
+            AlertUtil.showError("Помилка інтерфейсу",
+                "Не вдалося відкрити головне вікно: " + e.getMessage());
         }
+    }
+
+    /** Закриває вікно входу й відкриває головне вікно. */
+    private void openMainWindow() throws IOException {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("/view/main.fxml"));
+        Scene scene = new Scene(loader.load());
+
+        Stage stage = (Stage) hostField.getScene().getWindow();
+        stage.setScene(scene);
+        stage.setTitle("Облік працівників");
+        stage.setResizable(true);
+        stage.centerOnScreen();
     }
 
     /** Перетворює технічну помилку JDBC на зрозуміле повідомлення. */
