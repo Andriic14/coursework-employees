@@ -6,6 +6,8 @@ import com.course.util.AlertUtil;
 import com.course.App;
 import com.course.dao.DepartmentDao;
 import com.course.model.Department;
+import com.course.util.Validator;
+import java.util.stream.Collectors;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.fxml.FXMLLoader;
@@ -45,6 +47,10 @@ public class MainController {
     private ComboBox<Department> deptFilterCombo;
     @FXML
     private ComboBox<String> sortCombo;
+    @FXML
+    private TextField yearsField;
+    @FXML
+    private TextField percentField;
 
     @FXML
     private TableView<Employee> employeeTable;
@@ -207,5 +213,82 @@ public class MainController {
         deptFilterCombo.setValue(null);
         sortCombo.setValue(SORT_ASC);
         loadEmployees();
+    }
+
+    @FXML
+    private void onRaiseSalary() {
+        String error = Validator.checkYears(yearsField.getText());
+        if (error == null) {
+            error = Validator.checkPercent(percentField.getText());
+        }
+        if (error != null) {
+            AlertUtil.showWarning("Невірні дані", error);
+            return;
+        }
+
+        int years = Validator.parseInt(yearsField.getText());
+        BigDecimal percent = Validator.parseDecimal(percentField.getText());
+
+        try {
+            int affected = employeeDao.countWithTenure(years);
+            if (affected == 0) {
+                AlertUtil.showInfo("Підвищення зарплати",
+                        "Немає працівників зі стажем від " + years + " р.");
+                return;
+            }
+            String message = "Підвищити зарплату на " + percent.stripTrailingZeros().toPlainString()
+                    + "% працівникам зі стажем від " + years + " р.?\n\n"
+                    + "Буде оновлено працівників: " + affected;
+            if (!AlertUtil.confirm("Підтвердження", message)) {
+                return;
+            }
+            int updated = employeeDao.raiseSalaryByTenure(years, percent);
+            loadEmployees();
+            AlertUtil.showInfo("Підвищення зарплати", "Оновлено працівників: " + updated);
+        } catch (SQLException e) {
+            if ("22003".equals(e.getSQLState())) {
+                AlertUtil.showError("Помилка бази даних",
+                        "Нова зарплата перевищила допустиму межу 99999.99. "
+                                + "Жодних змін не внесено. Спробуйте менший відсоток.");
+            } else {
+                AlertUtil.showError("Помилка бази даних",
+                        "Не вдалося оновити зарплати:\n" + e.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    private void onLongestServing() {
+        Department dept = deptFilterCombo.getValue();
+        if (dept == null) {
+            AlertUtil.showWarning("Підрозділ не вибрано",
+                    "Виберіть підрозділ у списку «Підрозділ» вгорі.");
+            return;
+        }
+        try {
+            List<Employee> list = employeeDao.findLongestServing(dept.getDeptno());
+            if (list.isEmpty()) {
+                AlertUtil.showInfo("Найбільший стаж",
+                        "У підрозділі " + dept.getDname() + " немає працівників.");
+                return;
+            }
+            String names = list.stream()
+                    .map(e -> e.getEname() + " (прийнято " + e.getHiredate()
+                            + ", стаж " + e.getYearsOfService() + " р.)")
+                    .collect(Collectors.joining("\n"));
+            AlertUtil.showInfo("Найбільший стаж у підрозділі " + dept.getDname(), names);
+
+            // Виділяємо цього працівника в таблиці, якщо він є в поточному списку
+            employeeTable.getItems().stream()
+                    .filter(e -> e.equals(list.get(0)))
+                    .findFirst()
+                    .ifPresent(e -> {
+                        employeeTable.getSelectionModel().select(e);
+                        employeeTable.scrollTo(e);
+                    });
+        } catch (SQLException e) {
+            AlertUtil.showError("Помилка бази даних",
+                    "Не вдалося визначити працівника:\n" + e.getMessage());
+        }
     }
 }
