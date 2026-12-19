@@ -18,17 +18,16 @@ import java.util.Optional;
 public class EmployeeDao {
 
     /** Спільна частина SELECT: працівник + назва його підрозділу. */
-    private static final String SELECT_WITH_DEPT =
-            "SELECT e.empno, e.ename, e.job, e.mgr, e.hiredate, e.sal, e.comm, "
-                    + "e.deptno, d.dname "
-                    + "FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno";
+    private static final String SELECT_WITH_DEPT = "SELECT e.empno, e.ename, e.job, e.mgr, e.hiredate, e.sal, e.comm, "
+            + "e.deptno, d.dname "
+            + "FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno";
 
     public List<Employee> findAll() throws SQLException {
         String sql = SELECT_WITH_DEPT + " ORDER BY e.empno";
         List<Employee> result = new ArrayList<>();
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 result.add(map(rs));
             }
@@ -39,7 +38,7 @@ public class EmployeeDao {
     public Optional<Employee> findById(int empno) throws SQLException {
         String sql = SELECT_WITH_DEPT + " WHERE e.empno = ?";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, empno);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
@@ -51,7 +50,7 @@ public class EmployeeDao {
         String sql = "INSERT INTO emp (empno, ename, job, mgr, hiredate, sal, comm, deptno) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, e.getEmpno());
             ps.setString(2, e.getEname());
             ps.setString(3, e.getJob());
@@ -69,7 +68,7 @@ public class EmployeeDao {
         String sql = "UPDATE emp SET ename = ?, job = ?, mgr = ?, hiredate = ?, "
                 + "sal = ?, comm = ?, deptno = ? WHERE empno = ?";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, e.getEname());
             ps.setString(2, e.getJob());
             JdbcUtil.setNullableInt(ps, 3, e.getMgr());
@@ -91,7 +90,7 @@ public class EmployeeDao {
     public boolean delete(int empno) throws SQLException {
         String sql = "DELETE FROM emp WHERE empno = ?";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, empno);
             return ps.executeUpdate() > 0;
         }
@@ -108,13 +107,53 @@ public class EmployeeDao {
                 + "  SELECT e.empno FROM emp e JOIN sub s ON e.mgr = s.empno"
                 + ") SELECT COUNT(*) FROM sub";
         try (Connection con = DatabaseConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, empno);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
             }
         }
+    }
+
+    /**
+     * Пошук і фільтрація працівників.
+     *
+     * @param job         частина назви посади (null або порожньо = без обмеження)
+     * @param deptno      номер підрозділу (null = усі підрозділи)
+     * @param hiredateAsc true = від найстаріших до новіших, false = навпаки
+     */
+    public List<Employee> search(String job, Integer deptno, boolean hiredateAsc)
+            throws SQLException {
+        StringBuilder sql = new StringBuilder(SELECT_WITH_DEPT + " WHERE 1 = 1");
+        List<Object> params = new ArrayList<>();
+
+        if (job != null && !job.isBlank()) {
+            sql.append(" AND UPPER(e.job) LIKE ?");
+            params.add("%" + job.trim().toUpperCase() + "%");
+        }
+        if (deptno != null) {
+            sql.append(" AND e.deptno = ?");
+            params.add(deptno);
+        }
+        // Напрямок сортування не є параметром (? тут не працює),
+        // тому вибирається з двох фіксованих варіантів, а не з тексту користувача.
+        sql.append(" ORDER BY e.hiredate ").append(hiredateAsc ? "ASC" : "DESC")
+                .append(", e.empno");
+
+        List<Employee> result = new ArrayList<>();
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(map(rs));
+                }
+            }
+        }
+        return result;
     }
 
     private Employee map(ResultSet rs) throws SQLException {
