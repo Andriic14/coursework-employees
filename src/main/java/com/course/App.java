@@ -1,22 +1,22 @@
 package com.course;
 
 import javafx.application.Application;
-import javafx.geometry.Pos;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class App extends Application {
 
     @Override
-    public void start(Stage stage) {
-        Label label = new Label("Курсова робота: облік працівників");
-        StackPane root = new StackPane(label);
-        root.setAlignment(Pos.CENTER);
+    public void start(Stage stage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("/view/login.fxml"));
+        Scene scene = new Scene(loader.load());
 
-        stage.setTitle("Облік працівників");
-        stage.setScene(new Scene(root, 500, 300));
+        stage.setTitle("Вхід до бази даних");
+        stage.setScene(scene);
+        stage.setResizable(false);
         stage.show();
     }
 
